@@ -6,10 +6,9 @@ import kz.teethtech.crm.domain.analytics.dto.StageLoadProjection;
 import kz.teethtech.crm.domain.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import kz.teethtech.crm.infrastructure.tenant.OrganizationContext;
 
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
@@ -21,17 +20,18 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class AnalyticsService {
+    private final OrganizationContext organizationContext;
 
     private final OrderRepository orderRepository;
 
-    @Cacheable(value = "analyticsCache", key = "'dashboard'")
+    @Cacheable(value = "analyticsCache", key = "'dashboard:' + @securityOrganizationContext.currentOrganizationId")
     public DashboardAnalyticsDto getDashboardAnalytics() {
         log.info("Кэш в Redis пуст! Считаем аналитику напрямую из базы через SQL...");
         return calculateHeavyAnalytics();
     }
 
-    @Scheduled(fixedRate = 900000) // 15 минут
-    @CachePut(value = "analyticsCache", key = "'dashboard'")
+    // Tenant-specific cache refresh is performed lazily on authenticated requests. A global
+    // scheduler has no safe organization context and must never calculate cross-tenant data.
     public DashboardAnalyticsDto refreshAnalyticsCache() {
         log.info("15 минут прошло. Пересчитываем тяжелую аналитику по расписанию и обновляем Redis...");
         try {
@@ -46,7 +46,8 @@ public class AnalyticsService {
         log.debug("Выполнение агрегатных SQL запросов к PostgreSQL...");
 
         // 1. Получаем ВСЕ базовые метрики за один проход по БД
-        Map<String, Object> baseMetrics = orderRepository.getBaseAnalyticsMetrics();
+        var organizationId = organizationContext.getCurrentOrganizationId();
+        Map<String, Object> baseMetrics = orderRepository.getBaseAnalyticsMetrics(organizationId);
 
         // Извлекаем данные из Map (PostgreSQL возвращает типы в зависимости от драйвера, кастуем безопасно)
         long inProgress = ((Number) baseMetrics.getOrDefault("inprogress", 0)).longValue();
@@ -65,7 +66,7 @@ public class AnalyticsService {
         int averageDaysChange = 0;
 
         // 2. Агрегация данных для столбчатого графика "Нагрузка по этапам"
-        List<StageLoadProjection> stageProjections = orderRepository.getStageLoads();
+        List<StageLoadProjection> stageProjections = orderRepository.getStageLoads(organizationId);
         Map<String, Long> stageLoads = stageProjections.stream()
                 .collect(Collectors.toMap(
                         StageLoadProjection::getStatusName,
@@ -75,7 +76,7 @@ public class AnalyticsService {
                 ));
 
         // 3. Агрегация данных для кругового графика "Доля материалов"
-        List<MaterialShareProjection> materialProjections = orderRepository.getMaterialShares();
+        List<MaterialShareProjection> materialProjections = orderRepository.getMaterialShares(organizationId);
         Map<String, Long> materialShares = materialProjections.stream()
                 .collect(Collectors.toMap(
                         MaterialShareProjection::getMaterialName,

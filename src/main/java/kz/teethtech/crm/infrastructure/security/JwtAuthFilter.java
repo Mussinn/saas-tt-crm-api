@@ -48,12 +48,18 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     writeUnauthorized(response, "JWT недействителен или истёк");
                     return;
                 }
-                String username = jwtUtil.extractUsername(token);
+                java.util.UUID userId = jwtUtil.extractUserId(token);
+                java.util.UUID organizationId = jwtUtil.extractOrganizationId(token);
                 if (SecurityContextHolder.getContext().getAuthentication() != null) {
                     filterChain.doFilter(request, response);
                     return;
                 }
-                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                UserDetails userDetails = userDetailsService.loadUserById(userId);
+                if (!(userDetails instanceof CustomUserDetails custom)
+                        || !organizationId.equals(custom.getOrganizationId())) {
+                    writeUnauthorized(response, "Организация в JWT больше не соответствует пользователю");
+                    return;
+                }
                 List<SimpleGrantedAuthority> mappedAuthorities = userDetails.getAuthorities().stream()
                         .map(auth -> {
                             String role = auth.getAuthority();

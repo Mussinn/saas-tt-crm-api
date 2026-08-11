@@ -52,18 +52,18 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             org.springframework.data.domain.Pageable pageable
     );
 
-    @Query(value = "SELECT COUNT(*) FROM t_orders WHERE is_active = true AND deleted_at IS NULL", nativeQuery = true)
-    long countInProgressOrders();
+    @Query(value = "SELECT COUNT(*) FROM t_orders WHERE organization_id = :organizationId AND is_active = true AND deleted_at IS NULL", nativeQuery = true)
+    long countInProgressOrders(@Param("organizationId") UUID organizationId);
 
-    @Query(value = "SELECT COUNT(*) FROM t_orders WHERE is_active = true AND deadline < CURRENT_DATE AND deleted_at IS NULL", nativeQuery = true)
-    long countOverdueOrders();
+    @Query(value = "SELECT COUNT(*) FROM t_orders WHERE organization_id = :organizationId AND is_active = true AND deadline < CURRENT_DATE AND deleted_at IS NULL", nativeQuery = true)
+    long countOverdueOrders(@Param("organizationId") UUID organizationId);
 
     Slice<Order> findByActiveTrue(Pageable pageable);
 
     @Query(value = "SELECT COALESCE(AVG(EXTRACT(DAY FROM (updated_at - created_at))), 0.0) " +
-            "FROM t_orders WHERE is_active = false AND updated_at >= DATE_TRUNC('month', CURRENT_DATE) AND deleted_at IS NULL",
+            "FROM t_orders WHERE organization_id = :organizationId AND is_active = false AND updated_at >= DATE_TRUNC('month', CURRENT_DATE) AND deleted_at IS NULL",
             nativeQuery = true)
-    double getAverageCompletionDaysThisMonth();
+    double getAverageCompletionDaysThisMonth(@Param("organizationId") UUID organizationId);
 
     @Query("SELECT COUNT(o), SUM(o.totalAmount), SUM(o.paidAmount) " +
             "FROM Order o WHERE o.patientCard.clinic.id = :clinicId")
@@ -85,9 +85,9 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             COUNT(CASE WHEN o.updated_at >= date_trunc('month', CURRENT_DATE) AND o.paid_amount < o.total_amount THEN 1 END) as unpaidOrdersCount,
             COUNT(CASE WHEN o.updated_at >= date_trunc('month', CURRENT_DATE) THEN 1 END) as totalOrdersCount
         FROM t_orders o
-        WHERE o.deleted_at IS NULL
+        WHERE o.deleted_at IS NULL AND o.organization_id = :organizationId
     """, nativeQuery = true)
-    Map<String, Object> getBaseAnalyticsMetrics();
+    Map<String, Object> getBaseAnalyticsMetrics(@Param("organizationId") UUID organizationId);
 
 
     @Query(value = """
@@ -95,12 +95,13 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
             os.name as statusName, 
             COUNT(ot.id) as orderCount
         FROM t_order_statuses os
-        LEFT JOIN t_order_tasks ot ON ot.status_id = os.id AND ot.deleted_at IS NULL
-        LEFT JOIN t_orders o ON ot.order_id = o.id AND o.is_active = true AND o.deleted_at IS NULL
+        LEFT JOIN t_order_tasks ot ON ot.status_id = os.id AND ot.deleted_at IS NULL AND ot.organization_id = :organizationId
+        LEFT JOIN t_orders o ON ot.order_id = o.id AND o.is_active = true AND o.deleted_at IS NULL AND o.organization_id = :organizationId
+        WHERE os.organization_id = :organizationId
         GROUP BY os.id, os.name, os.sort_order
         ORDER BY os.sort_order ASC
     """, nativeQuery = true)
-    List<StageLoadProjection> getStageLoads();
+    List<StageLoadProjection> getStageLoads(@Param("organizationId") UUID organizationId);
 
     @Query(value = """
         SELECT 
@@ -110,11 +111,12 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
         JOIN t_order_task_materials otm ON otm.material_id = m.id
         JOIN t_order_tasks ot ON ot.id = otm.order_task_id AND ot.deleted_at IS NULL
         JOIN t_orders o ON ot.order_id = o.id AND o.updated_at >= date_trunc('month', CURRENT_DATE) AND o.deleted_at IS NULL
-        WHERE m.deleted_at IS NULL
+        WHERE m.deleted_at IS NULL AND m.organization_id = :organizationId
+          AND ot.organization_id = :organizationId AND o.organization_id = :organizationId
         GROUP BY m.id, m.name
         ORDER BY usageCount DESC
     """, nativeQuery = true)
-    List<MaterialShareProjection> getMaterialShares();
+    List<MaterialShareProjection> getMaterialShares(@Param("organizationId") UUID organizationId);
 
 //    @Query(value = """
 //    SELECT
@@ -147,9 +149,11 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
     JOIN t_orders o ON ot.order_id = o.id AND o.deleted_at IS NULL
     JOIN t_order_statuses os ON ot.status_id = os.id
     WHERE ot.dental_technician_id IN :userIds AND ot.deleted_at IS NULL
+      AND ot.organization_id = :organizationId AND o.organization_id = :organizationId
     GROUP BY ot.dental_technician_id
 """, nativeQuery = true)
-    List<EmployeeStatsProjection> getEmployeesStatsBatch(@Param("userIds") List<UUID> userIds);
+    List<EmployeeStatsProjection> getEmployeesStatsBatch(@Param("userIds") List<UUID> userIds,
+                                                          @Param("organizationId") UUID organizationId);
 
     @Query("""
         SELECT COUNT(t) > 0 

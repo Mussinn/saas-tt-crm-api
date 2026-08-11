@@ -18,6 +18,9 @@ import java.time.ZonedDateTime;
 import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
+import kz.teethtech.crm.domain.organization.entity.Organization;
+import kz.teethtech.crm.infrastructure.tenant.OrganizationContext;
+import jakarta.persistence.EntityManager;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +29,8 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final OrderRepository orderRepository;
     private final PasswordEncoder passwordEncoder;
+    private final OrganizationContext organizationContext;
+    private final EntityManager entityManager;
 
     @Value("${app.security.login.max-failed-attempts:5}")
     private int maxFailedLoginAttempts;
@@ -46,6 +51,8 @@ public class UserService {
         }
 
         User newUser = new User();
+        newUser.setOrganization(entityManager.getReference(Organization.class,
+                organizationContext.getCurrentOrganizationId()));
         newUser.setEmail(dto.email());
         newUser.setName(dto.fullName());
         newUser.setPhone(dto.phone());
@@ -154,7 +161,8 @@ public class UserService {
         }
 
         List<UUID> userIds = employees.stream().map(User::getId).toList();
-        List<EmployeeStatsProjection> statsProjections = orderRepository.getEmployeesStatsBatch(userIds);
+        List<EmployeeStatsProjection> statsProjections = orderRepository.getEmployeesStatsBatch(
+                userIds, organizationContext.getCurrentOrganizationId());
 
         Map<UUID, EmployeeStatsDto> statsMap = statsProjections.stream()
                 .collect(Collectors.toMap(

@@ -43,11 +43,10 @@ public class AuthController {
     )
     public ResponseEntity<LoginResponseDto> login(@Valid @RequestBody LoginRequestDto requestDto) {
         User user = userService.loginUser(requestDto.email(), requestDto.password());
-        String token = jwtUtil.generateToken(user.getEmail());
-
         Set<String> roles = user.getRoles().stream()
                 .map(Role::getCode)
                 .collect(Collectors.toSet());
+        String token = jwtUtil.generateToken(user.getId(), user.getOrganization().getId(), roles);
 
         LoginResponseDto loginResponseDto = new LoginResponseDto(
                 user.getId(),

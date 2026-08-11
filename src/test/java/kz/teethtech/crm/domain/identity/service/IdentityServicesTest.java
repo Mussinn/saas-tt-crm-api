@@ -16,6 +16,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import kz.teethtech.crm.infrastructure.tenant.OrganizationContext;
+import jakarta.persistence.EntityManager;
+import kz.teethtech.crm.domain.organization.entity.Organization;
 
 import java.util.List;
 import java.util.Optional;
@@ -38,12 +41,17 @@ class IdentityServicesTest {
     @Mock private OrderRepository orderRepository;
     @Mock private OrderTaskRepository orderTaskRepository;
     @Mock private PasswordEncoder passwordEncoder;
+    @Mock private OrganizationContext organizationContext;
+    @Mock private EntityManager entityManager;
 
     @InjectMocks private UserService userService;
     @InjectMocks private TaskAssignmentService taskAssignmentService;
 
     @Test
     void createUserEncodesPasswordAndAssignsRole() {
+        UUID organizationId = UUID.randomUUID();
+        when(organizationContext.getCurrentOrganizationId()).thenReturn(organizationId);
+        when(entityManager.getReference(Organization.class, organizationId)).thenReturn(new Organization());
         when(userRepository.existsByEmail("a@test.com")).thenReturn(false);
         when(passwordEncoder.encode("secret")).thenReturn("hash");
         Role role = new Role();
@@ -68,6 +76,9 @@ class IdentityServicesTest {
                 .isInstanceOf(EmailAlreadyExistsException.class);
 
         when(userRepository.existsByEmail("b@test.com")).thenReturn(false);
+        UUID organizationId = UUID.randomUUID();
+        when(organizationContext.getCurrentOrganizationId()).thenReturn(organizationId);
+        when(entityManager.getReference(Organization.class, organizationId)).thenReturn(new Organization());
         when(passwordEncoder.encode(any())).thenReturn("h");
         when(roleRepository.findByCode("ROLE_DISPATCHER")).thenReturn(Optional.empty());
         assertThatThrownBy(() -> userService.createUser(new EmployeeCreateRequestDto(
@@ -132,6 +143,8 @@ class IdentityServicesTest {
 
     @Test
     void getAllEmployeesWithEmptyAndStats() {
+        UUID organizationId = UUID.randomUUID();
+        when(organizationContext.getCurrentOrganizationId()).thenReturn(organizationId);
         when(userRepository.findAllWithRoles()).thenReturn(List.of());
         assertThat(userService.getAllEmployee()).isEmpty();
 
@@ -141,7 +154,7 @@ class IdentityServicesTest {
         user.setStatus(UserStatusEnum.ACTIVE);
         user.setRoles(Set.of());
         when(userRepository.findAllWithRoles()).thenReturn(List.of(user));
-        when(orderRepository.getEmployeesStatsBatch(anyList())).thenReturn(List.of());
+        when(orderRepository.getEmployeesStatsBatch(anyList(), eq(organizationId))).thenReturn(List.of());
         assertThat(userService.getAllEmployee()).hasSize(1);
     }
 

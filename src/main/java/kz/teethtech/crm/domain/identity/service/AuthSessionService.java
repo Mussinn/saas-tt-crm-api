@@ -89,7 +89,8 @@ public class AuthSessionService {
 
     private AuthSessionResponse response(User user, String refreshToken) {
         Set<String> roles = user.getRoles().stream().map(Role::getCode).collect(Collectors.toSet());
-        return new AuthSessionResponse(user.getId(), user.getEmail(), jwtUtil.generateToken(user.getEmail()),
+        return new AuthSessionResponse(user.getId(), user.getEmail(),
+                jwtUtil.generateToken(user.getId(), user.getOrganization().getId(), roles),
                 refreshToken, jwtUtil.getExpirationMs(), roles);
     }
 

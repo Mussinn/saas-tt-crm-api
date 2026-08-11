@@ -12,6 +12,9 @@ import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.roles JOIN FETCH u.organization WHERE u.id = :id AND u.deletedAt IS NULL")
+    Optional<User> findByIdWithRoles(@Param("id") UUID id);
+
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.roles WHERE u.deletedAt IS NULL")
     List<User> findAllWithRoles();
 

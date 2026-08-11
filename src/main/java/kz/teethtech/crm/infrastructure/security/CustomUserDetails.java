@@ -13,21 +13,24 @@ public class CustomUserDetails implements UserDetails {
     private final String password;
     private final Collection<? extends GrantedAuthority> authorities;
     private final UserStatusEnum status;
+    private final UUID organizationId;
 
     public CustomUserDetails(UUID id, String username, String password, Collection<? extends GrantedAuthority> authorities) {
-        this(id, username, password, authorities, UserStatusEnum.ACTIVE);
+        this(id, username, password, authorities, UserStatusEnum.ACTIVE, null);
     }
 
     public CustomUserDetails(UUID id, String username, String password, Collection<? extends GrantedAuthority> authorities,
-                             UserStatusEnum status) {
+                             UserStatusEnum status, UUID organizationId) {
         this.id = id;
         this.username = username;
         this.password = password;
         this.authorities = authorities;
         this.status = status;
+        this.organizationId = organizationId;
     }
 
     public UUID getId() { return id; }
+    public UUID getOrganizationId() { return organizationId; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

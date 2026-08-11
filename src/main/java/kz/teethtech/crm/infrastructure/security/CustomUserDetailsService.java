@@ -24,8 +24,16 @@ public class CustomUserDetailsService implements UserDetailsService {
                         user.getRoles().stream()
                                 .map(role -> new SimpleGrantedAuthority(role.getCode()))
                                 .toList(),
-                        user.getStatus()
+                        user.getStatus(), user.getOrganization().getId()
                 ))
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email));
+    }
+
+    public UserDetails loadUserById(java.util.UUID id) {
+        return userRepository.findByIdWithRoles(id)
+                .map(user -> new CustomUserDetails(user.getId(), user.getEmail(), user.getPasswordHash(),
+                        user.getRoles().stream().map(role -> new SimpleGrantedAuthority(role.getCode())).toList(),
+                        user.getStatus(), user.getOrganization().getId()))
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + id));
     }
 }

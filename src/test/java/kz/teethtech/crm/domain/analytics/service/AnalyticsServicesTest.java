@@ -30,12 +30,15 @@ class AnalyticsServicesTest {
     @Mock private OrderRepository orderRepository;
     @Mock private OrderTaskRepository orderTaskRepository;
     @Mock private OrderStatusRepository orderStatusRepository;
+    @Mock private kz.teethtech.crm.infrastructure.tenant.OrganizationContext organizationContext;
 
     @InjectMocks private AnalyticsService analyticsService;
     @InjectMocks private OrderTaskDashboardService dashboardService;
 
     @Test
     void getDashboardAnalyticsMapsMetrics() {
+        UUID organizationId = UUID.randomUUID();
+        when(organizationContext.getCurrentOrganizationId()).thenReturn(organizationId);
         Map<String, Object> metrics = new HashMap<>();
         metrics.put("inprogress", 5);
         metrics.put("overdue", 2);
@@ -44,12 +47,12 @@ class AnalyticsServicesTest {
         metrics.put("paidorderscount", 4);
         metrics.put("unpaidorderscount", 6);
         metrics.put("totalorderscount", 10);
-        when(orderRepository.getBaseAnalyticsMetrics()).thenReturn(metrics);
-        when(orderRepository.getStageLoads()).thenReturn(List.of(new StageLoadProjection() {
+        when(orderRepository.getBaseAnalyticsMetrics(organizationId)).thenReturn(metrics);
+        when(orderRepository.getStageLoads(organizationId)).thenReturn(List.of(new StageLoadProjection() {
             public String getStatusName() { return "Гипсовка"; }
             public Long getOrderCount() { return 3L; }
         }));
-        when(orderRepository.getMaterialShares()).thenReturn(List.of(new MaterialShareProjection() {
+        when(orderRepository.getMaterialShares(organizationId)).thenReturn(List.of(new MaterialShareProjection() {
             public String getMaterialName() { return "Zr"; }
             public Long getUsageCount() { return 7L; }
         }));
