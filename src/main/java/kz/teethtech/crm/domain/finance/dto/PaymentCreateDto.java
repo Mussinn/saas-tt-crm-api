@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.finance.dto;import jakarta.validation.constraints.*;import java.math.BigDecimal;import java.time.ZonedDateTime;public record PaymentCreateDto(@NotNull @DecimalMin("0.01")BigDecimal amount,@NotBlank String paymentMethod,String externalReference,ZonedDateTime paidAt){}

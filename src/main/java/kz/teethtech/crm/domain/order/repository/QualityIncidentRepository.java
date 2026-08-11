@@ -1,0 +1,2 @@
+package kz.teethtech.crm.domain.order.repository;import kz.teethtech.crm.domain.order.entity.QualityIncident;import org.springframework.data.domain.*;import org.springframework.data.jpa.repository.JpaRepository;import java.util.UUID;
+public interface QualityIncidentRepository extends JpaRepository<QualityIncident,UUID>{Page<QualityIncident>findByTask_IdOrderByCreatedAtDesc(UUID taskId,Pageable p);}

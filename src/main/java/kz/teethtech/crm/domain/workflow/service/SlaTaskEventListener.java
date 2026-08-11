@@ -1,0 +1,2 @@
+package kz.teethtech.crm.domain.workflow.service;import kz.teethtech.crm.domain.order.dto.OrderTaskStatusChangedEvent;import lombok.RequiredArgsConstructor;import org.springframework.stereotype.Component;import org.springframework.transaction.event.*;
+@Component @RequiredArgsConstructor public class SlaTaskEventListener{private final SlaService service;@TransactionalEventListener(phase=TransactionPhase.AFTER_COMMIT)public void changed(OrderTaskStatusChangedEvent e){service.start(e.task());}}

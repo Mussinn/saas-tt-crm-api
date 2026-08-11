@@ -1,0 +1,193 @@
+services:
+  # ============================================
+  # БАЗА ДАННЫХ
+  # ============================================
+  postgres-db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: teethtech
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d teethtech"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+    networks:
+      - backend-network
+
+  # ============================================
+  # REDIS
+  # ============================================
+  redis-cache:
+    image: redis:7.4.9-alpine
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+    networks:
+      - backend-network
+
+  # ============================================
+  # MINIO S3
+  # ============================================
+  minio-storage:
+    image: ${MINIO_IMAGE:-minio/minio:latest}
+    ports:
+      - "9001:9001" # MinIO Admin UI: http://<server-ip>:9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: always
+    networks:
+      - backend-network
+
+  # ============================================
+  # MINIO INIT
+  # ============================================
+  minio-init-buckets:
+    image: ${MINIO_MC_IMAGE:-minio/mc:latest}
+    depends_on:
+      minio-storage:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-teethtech-attachments}
+    entrypoint: >
+      /bin/sh -c "
+      /usr/bin/mc alias set myminio http://minio-storage:9000 $$MINIO_ROOT_USER $$MINIO_ROOT_PASSWORD;
+      /usr/bin/mc mb --ignore-existing myminio/$$AWS_S3_BUCKET_NAME;
+      exit 0;
+      "
+    networks:
+      - backend-network
+
+  # ============================================
+  # ФРОНТЕНД
+  # ============================================
+  frontend-app:
+    image: ${FRONTEND_IMAGE:-erkebulanzh/teethtech-frontend:latest}
+    restart: always
+    pull_policy: always
+    expose:
+      - "3000"
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: /api/v1
+    depends_on:
+      backend-app:
+        condition: service_healthy
+    networks:
+      - backend-network
+
+  # ============================================
+  # БЭКЕНД
+  # ============================================
+  backend-app:
+    image: ${BACKEND_IMAGE:-erkebulanzh/teethtech-backend:latest}
+    restart: always
+    pull_policy: always
+    env_file:
+      - .env
+    expose:
+      - "8081"
+    volumes:
+      - ./license:/app/license:ro
+    environment:
+      # ===== SPRING =====
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres-db:5432/teethtech
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      SPRING_DATA_REDIS_HOST: redis-cache
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
+
+      # ===== AWS S3 =====
+      AWS_S3_ENDPOINT: http://minio-storage:9000
+      AWS_S3_ACCESS_KEY: ${MINIO_ROOT_USER:?MINIO_ROOT_USER is required}
+      AWS_S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD is required}
+      AWS_S3_BUCKET_NAME: ${AWS_S3_BUCKET_NAME:-teethtech-attachments}
+
+      # ===== SECURITY =====
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      INTEGRATION_API_KEY: ${INTEGRATION_API_KEY:?INTEGRATION_API_KEY is required}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:?APP_CORS_ALLOWED_ORIGINS is required}
+
+      # ===== LICENSE =====
+      LICENSE_ENABLED: "true"
+      LICENSE_SIGNATURE_PATH: /app/license/license.lic
+      LICENSE_DATA_PATH: /app/license/license.json
+      LICENSE_PUBLIC_KEY_PATH: /app/license/public.pem
+      SERVER_FINGERPRINT: ${SERVER_FINGERPRINT:?SERVER_FINGERPRINT is required}
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+      minio-storage:
+        condition: service_healthy
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8081/api/v1/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 45s
+
+  # ============================================
+  # NGINX (ЕДИНАЯ ТОЧКА ВХОДА)
+  # ============================================
+  nginx-proxy:
+    image: nginx:alpine
+    restart: always
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - frontend-app
+      - backend-app
+    networks:
+      - backend-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+# ============================================
+# VOLUMES
+# ============================================
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+
+# ============================================
+# NETWORKS
+# ============================================
+networks:
+  backend-network:
+    driver: bridge

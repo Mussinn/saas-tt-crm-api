@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.finance.exception;import kz.teethtech.crm.shared.exception.DomainBusinessException;public class FinanceDocumentException extends DomainBusinessException{public FinanceDocumentException(String m){super(m);}}

@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.finance.entity;import jakarta.persistence.*;import lombok.Getter;import lombok.Setter;@Entity @Table(name="t_payment_method_rules")@Getter @Setter public class PaymentMethodRule{@Id private String code;private String name;private boolean active;}

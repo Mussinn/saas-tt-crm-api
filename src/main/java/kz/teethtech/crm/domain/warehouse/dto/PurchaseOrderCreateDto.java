@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.warehouse.dto;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import java.time.ZonedDateTime;import java.util.*;public record PurchaseOrderCreateDto(@NotNull UUID supplierId,ZonedDateTime expectedAt,@NotEmpty List<@Valid PurchaseItemCreateDto>items){}

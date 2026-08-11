@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.finance.dto;import java.time.*;import java.util.UUID;public record FinancePeriodDto(UUID id,LocalDate dateFrom,LocalDate dateTo,String status,UUID closedBy,ZonedDateTime closedAt){}

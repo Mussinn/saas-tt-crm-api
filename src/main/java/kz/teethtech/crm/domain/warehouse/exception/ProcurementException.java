@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.warehouse.exception;import kz.teethtech.crm.shared.exception.DomainBusinessException;public class ProcurementException extends DomainBusinessException{public ProcurementException(String m){super(m);}}

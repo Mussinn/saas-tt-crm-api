@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.warehouse.dto;import jakarta.validation.constraints.*;import java.math.BigDecimal;import java.util.UUID;public record PurchaseItemCreateDto(@NotNull UUID nomenclatureId,@NotNull @DecimalMin("0.0001")BigDecimal quantity,@NotNull @DecimalMin("0")BigDecimal unitPrice){}

@@ -1,0 +1,127 @@
+.
+├── HELP.md
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+├── project_structure.txt
+└── src
+    ├── main
+    │   ├── java
+    │   │   └── kz
+    │   │       └── teethtech
+    │   │           └── crm
+    │   │               ├── TeethTechCrmApplication.java
+    │   │               ├── config
+    │   │               │   └── SecurityConfig.java
+    │   │               ├── domain
+    │   │               │   ├── clinic
+    │   │               │   │   ├── controller
+    │   │               │   │   │   └── ClinicController.java
+    │   │               │   │   ├── dto
+    │   │               │   │   │   ├── ClinicCreateRequestDto.java
+    │   │               │   │   │   ├── ClinicDetailsResponseDto.java
+    │   │               │   │   │   ├── ClinicDoctorDto.java
+    │   │               │   │   │   ├── ClinicListResponseDto.java
+    │   │               │   │   │   ├── ClinicOrderRowDto.java
+    │   │               │   │   │   └── PatientCreateRequestDto.java
+    │   │               │   │   ├── entity
+    │   │               │   │   │   ├── Clinic.java
+    │   │               │   │   │   └── PatientCard.java
+    │   │               │   │   ├── exception
+    │   │               │   │   │   ├── ClinicBinAlreadyExistsException.java
+    │   │               │   │   │   ├── ClinicNotFoundException.java
+    │   │               │   │   │   └── PatientCardNotFoundException.java
+    │   │               │   │   ├── repository
+    │   │               │   │   │   ├── ClinicRepository.java
+    │   │               │   │   │   └── PatientCardRepository.java
+    │   │               │   │   └── service
+    │   │               │   │       ├── ClinicService.java
+    │   │               │   │       └── PatientCardService.java
+    │   │               │   ├── identity
+    │   │               │   │   ├── dto
+    │   │               │   │   │   ├── EmployeeCreateRequestDto.java
+    │   │               │   │   │   ├── EmployeeDetailsResponseDto.java
+    │   │               │   │   │   ├── EmployeeListResponseDto.java
+    │   │               │   │   │   ├── EmployeeStatsDto.java
+    │   │               │   │   │   ├── EmployeeTaskRowDto.java
+    │   │               │   │   │   └── MonthlyPerformanceDto.java
+    │   │               │   │   ├── entity
+    │   │               │   │   │   └── User.java
+    │   │               │   │   ├── enums
+    │   │               │   │   │   ├── UserRoleEnum.java
+    │   │               │   │   │   └── UserStatusEnum.java
+    │   │               │   │   ├── exception
+    │   │               │   │   │   ├── EmailAlreadyExistsException.java
+    │   │               │   │   │   └── UserNotFoundException.java
+    │   │               │   │   ├── repository
+    │   │               │   │   │   └── UserRepository.java
+    │   │               │   │   └── service
+    │   │               │   │       └── UserService.java
+    │   │               │   └── order
+    │   │               │       ├── dto
+    │   │               │       │   ├── ClinicShortDto.java
+    │   │               │       │   ├── KanbanColumnDto.java
+    │   │               │       │   ├── LaboratoryAnalyticsResponseDto.java
+    │   │               │       │   ├── MaterialShareDto.java
+    │   │               │       │   ├── OrderCreateRequestDto.java
+    │   │               │       │   ├── OrderDetailsResponseDto.java
+    │   │               │       │   ├── OrderListResponseDto.java
+    │   │               │       │   ├── OrderTaskCreateRequestDto.java
+    │   │               │       │   ├── OrderTaskDto.java
+    │   │               │       │   ├── StageLoadDto.java
+    │   │               │       │   └── UserShortDto.java
+    │   │               │       ├── entity
+    │   │               │       │   ├── Order.java
+    │   │               │       │   ├── OrderStatus.java
+    │   │               │       │   ├── OrderTask.java
+    │   │               │       │   └── dic
+    │   │               │       │       ├── Color.java
+    │   │               │       │       ├── Material.java
+    │   │               │       │       └── WorkType.java
+    │   │               │       ├── exception
+    │   │               │       │   ├── DictionaryEntityNotFoundException.java
+    │   │               │       │   ├── InvalidStatusTransitionException.java
+    │   │               │       │   ├── OrderCannotBeDeletedException.java
+    │   │               │       │   └── OrderNotFoundException.java
+    │   │               │       ├── repository
+    │   │               │       │   ├── ColorRepository.java
+    │   │               │       │   ├── MaterialRepository.java
+    │   │               │       │   ├── OrderRepository.java
+    │   │               │       │   ├── OrderStatusRepository.java
+    │   │               │       │   ├── OrderTaskRepository.java
+    │   │               │       │   └── WorkTypeRepository.java
+    │   │               │       └── service
+    │   │               │           └── OrderService.java
+    │   │               ├── exception
+    │   │               │   ├── ErrorResponse.java
+    │   │               │   └── GlobalExceptionHandler.java
+    │   │               ├── infrastructure
+    │   │               │   ├── security
+    │   │               │   └── util
+    │   │               │       └── JwtUtil.java
+    │   │               └── shared
+    │   │                   ├── annotation
+    │   │                   │   └── ApiV1RestController.java
+    │   │                   ├── entity
+    │   │                   │   └── BaseEntity.java
+    │   │                   └── exception
+    │   │                       ├── DomainBusinessException.java
+    │   │                       ├── DomainException.java
+    │   │                       └── DomainNotFoundException.java
+    │   └── resources
+    │       ├── application.yaml
+    │       ├── db
+    │       │   └── migration
+    │       │       └── V1__init_schema.sql
+    │       ├── static
+    │       ├── templates
+    │       └── test_sql
+    │           └── test.sql
+    └── test
+        └── java
+            └── kz
+                └── teethtech
+                    └── crm
+                        └── TeethTechCrmApplicationTests.java
+
+49 directories, 76 files

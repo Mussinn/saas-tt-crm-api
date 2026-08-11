@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.finance.dto;import java.math.BigDecimal;import java.time.ZonedDateTime;import java.util.UUID;public record PaymentDto(UUID id,UUID invoiceId,BigDecimal amount,String paymentMethod,String externalReference,ZonedDateTime paidAt,ZonedDateTime reversedAt,String reversalReason){}

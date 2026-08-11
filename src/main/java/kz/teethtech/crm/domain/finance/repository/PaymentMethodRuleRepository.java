@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.finance.repository;import kz.teethtech.crm.domain.finance.entity.PaymentMethodRule;import org.springframework.data.jpa.repository.JpaRepository;public interface PaymentMethodRuleRepository extends JpaRepository<PaymentMethodRule,String>{boolean existsByCodeAndActiveTrue(String code);}

@@ -1,0 +1,130 @@
+server:
+  port: 8081
+  servlet:
+    context-path: /api/v1
+
+spring:
+  application:
+    name: teeth-tech-crm
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+  flyway:
+    clean-disabled: true
+    baseline-on-migrate: true
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        highlight_sql: false
+        temp:
+          use_jdbc_metadata_defaults: false
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 15m
+      cache-null-values: false
+
+  data:
+    redis:
+      repositories:
+        enabled: false
+
+# ── Upload settings ─────────────────────────────────────────────────────────
+upload:
+  max-simple-size-mb: 10
+  max-part-size-mb: 100
+  presigned-url-expiry-seconds: 3600
+  allowed-content-types:
+    - image/jpeg
+    - image/png
+    - image/webp
+    - application/pdf
+    - video/mp4
+    - model/stl
+    - application/octet-stream
+
+jwt:
+  secret: ${JWT_SECRET}
+  expiration: 86400000
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:2592000000}
+
+management:
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    prometheus:
+      access: read-only
+    health:
+      show-details: ${MANAGEMENT_HEALTH_SHOW_DETAILS:never}
+      probes:
+        enabled: true
+
+springdoc:
+  api-docs:
+    path: /api-docs
+    version: openapi_3_0
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+  default-produces-media-type: "application/json"
+
+app:
+  license:
+    enabled: ${LICENSE_ENABLED:true}
+    signature-path: ${LICENSE_SIGNATURE_PATH:/app/config/license.lic}
+    data-path: ${LICENSE_DATA_PATH:/app/config/license.json}
+    public-key-path: ${LICENSE_PUBLIC_KEY_PATH:/app/config/public.pem}
+    server-fingerprint: ${SERVER_FINGERPRINT:}
+  chat:
+    max-file-size-mb: 25
+  notifications:
+    email-from: ${NOTIFICATION_EMAIL_FROM:no-reply@teethtech.kz}
+    telegram-bot-token: ${TELEGRAM_BOT_TOKEN:}
+  outbox:
+    poll-delay-ms: ${OUTBOX_POLL_DELAY_MS:5000}
+    max-attempts: ${OUTBOX_MAX_ATTEMPTS:8}
+  personal-notes:
+    retention-days: ${PERSONAL_NOTES_RETENTION_DAYS:30}
+    max-active-per-user: ${PERSONAL_NOTES_MAX_ACTIVE_PER_USER:100}
+    cleanup-cron: ${PERSONAL_NOTES_CLEANUP_CRON:0 15 3 * * *}
+  security:
+    login:
+      max-failed-attempts: ${LOGIN_MAX_FAILED_ATTEMPTS:5}
+      lock-minutes: ${LOGIN_LOCK_MINUTES:15}
+    rate-limit:
+      auth-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:20}
+      integration-per-minute: ${INTEGRATION_RATE_LIMIT_PER_MINUTE:120}
+  integrations:
+    api-key: ${INTEGRATION_API_KEY:dev-integration-key-change-me}
+    telegram:
+      webhook-secret: ${TELEGRAM_WEBHOOK_SECRET:}
+      encryption-key: ${TELEGRAM_SETTINGS_ENCRYPTION_KEY:${JWT_SECRET:}}
+      link-ttl-minutes: ${TELEGRAM_LINK_TTL_MINUTES:10}
+  # STOMP/SockJS используется внутренним чатом и realtime-дашбордами.
+  websocket:
+    enabled: ${APP_WEBSOCKET_ENABLED:true}
+  cors:
+    allowed-origins:
+      - http://localhost:5173
+      - http://localhost:3000
+      - http://127.0.0.1:5173

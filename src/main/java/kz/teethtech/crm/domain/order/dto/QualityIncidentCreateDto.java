@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.order.dto;import jakarta.validation.constraints.*;import java.math.BigDecimal;import java.util.UUID;public record QualityIncidentCreateDto(@NotBlank String incidentType,@NotBlank String reasonCode,@NotBlank String description,UUID assignedTo,BigDecimal materialLossAmount,BigDecimal salaryDeductionAmount){}

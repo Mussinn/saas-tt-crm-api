@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.warehouse.repository;import kz.teethtech.crm.domain.warehouse.entity.Supplier;import org.springframework.data.jpa.repository.JpaRepository;import java.util.*;public interface SupplierRepository extends JpaRepository<Supplier,UUID>{List<Supplier>findAllByActiveTrueOrderByName();}

@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.warehouse.dto;import jakarta.validation.constraints.*;import java.math.BigDecimal;import java.time.LocalDate;import java.util.UUID;public record PurchaseReceiptItemDto(@NotNull UUID itemId,@NotNull @DecimalMin("0.0001")BigDecimal quantity,@NotBlank String lotNumber,LocalDate expiresAt){}

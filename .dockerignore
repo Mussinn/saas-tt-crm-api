@@ -1,0 +1,119 @@
+# Удалите неправильный .dockerignore
+rm .dockerignore
+
+# Создайте правильный
+cat > .dockerignore << 'EOF'
+# ============================================
+# 🔒 НЕ ПОПАДАЮТ В ОБРАЗ (но нужны для сборки!)
+# ============================================
+
+# Исходники НЕ исключаем полностью!
+# Только то, что реально не нужно
+
+# ===== СБОРКА (не нужны в финальном образе) =====
+target/
+*.jar
+*.war
+*.ear
+*.class
+
+# ===== СЕКРЕТЫ =====
+.env
+.env.*
+*.local
+*.secret
+*.key
+*.pem
+*.jks
+*.p12
+*.pfx
+
+# ===== КОНФИГИ (не нужны в образе) =====
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+.idea/
+.vscode/
+
+# ===== ДОКУМЕНТАЦИЯ =====
+*.md
+README.md
+HELP.md
+CHANGELOG.md
+LICENSE
+*.txt
+docs/
+
+# ===== ЛОГИ =====
+*.log
+logs/
+*.log.gz
+*.log.zip
+
+# ===== ТЕСТЫ =====
+test/
+tests/
+*.test.java
+*Test.java
+*Tests.java
+coverage/
+jacoco.exec
+
+# ===== DOCKER =====
+Dockerfile
+.dockerignore
+docker-compose*.yml
+.docker/
+
+# ===== СКРИПТЫ =====
+*.sh
+*.ps1
+*.bat
+*.cmd
+save.sh
+deploy.sh
+build.sh
+start.sh
+stop.sh
+
+# ===== СИСТЕМНЫЕ =====
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# ===== ВРЕМЕННЫЕ =====
+tmp/
+temp/
+*.tmp
+*.temp
+*.cache
+.cache/
+
+# ===== БАЗЫ ДАННЫХ (локальные) =====
+*.db
+*.h2.db
+*.mv.db
+*.trace.db
+*.lck
+
+# ===== ЛИЦЕНЗИИ (НЕ ПОПАДАЮТ В ОБРАЗ) =====
+license/
+**/license/
+keys/
+**/keys/
+*.pem
+*.key
+*.lic
+license.json
+license-*.json
+
+# ===== GIT =====
+.git/
+.gitignore
+.gitattributes
+EOF

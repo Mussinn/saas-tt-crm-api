@@ -1,0 +1,2 @@
+package kz.teethtech.crm.infrastructure.monitoring;import io.micrometer.core.instrument.MeterRegistry;import kz.teethtech.crm.domain.notification.repository.NotificationRepository;import kz.teethtech.crm.shared.outbox.OutboxRepository;import org.springframework.stereotype.Component;
+@Component public class CrmMetrics{public CrmMetrics(MeterRegistry registry,OutboxRepository outbox){registry.gauge("crm.outbox.pending",outbox,r->r.countByStatus("PENDING")+r.countByStatus("RETRY"));registry.gauge("crm.outbox.dead_letter",outbox,r->r.countByStatus("DEAD_LETTER"));}}

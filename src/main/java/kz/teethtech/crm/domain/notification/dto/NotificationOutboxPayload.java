@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.notification.dto;import java.util.UUID;public record NotificationOutboxPayload(UUID userId,String type,String title,String message,String resourceType,UUID resourceId){}

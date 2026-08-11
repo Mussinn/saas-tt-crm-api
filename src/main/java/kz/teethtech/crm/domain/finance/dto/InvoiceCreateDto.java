@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.finance.dto;import jakarta.validation.constraints.*;import java.math.BigDecimal;import java.time.ZonedDateTime;import java.util.UUID;public record InvoiceCreateDto(@NotNull UUID clinicId,UUID orderId,@NotNull @DecimalMin("0.01")BigDecimal amount,ZonedDateTime dueAt,String comment){}

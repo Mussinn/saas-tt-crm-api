@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.warehouse.dto;import jakarta.validation.Valid;import jakarta.validation.constraints.*;import java.util.*;public record PurchaseReceiptDto(@NotNull UUID receiptId,@NotEmpty List<@Valid PurchaseReceiptItemDto>items){}

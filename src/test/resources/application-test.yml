@@ -1,0 +1,9 @@
+app:
+  scheduling:
+    enabled: false
+  license:
+    enabled: false
+
+spring:
+  cache:
+    type: simple

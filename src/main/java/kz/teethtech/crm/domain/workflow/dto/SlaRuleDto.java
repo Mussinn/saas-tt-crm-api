@@ -1,0 +1,1 @@
+package kz.teethtech.crm.domain.workflow.dto;import java.util.UUID;public record SlaRuleDto(UUID id,UUID workTypeId,UUID statusId,Integer warningMinutes,Integer breachMinutes,String escalationRole,boolean active){}
